@@ -1,0 +1,48 @@
+/dts-v1/;
+/ {
+  description = "Linux Kernel and Device Tree";
+
+  images {
+      fdt {
+        description = "Device Tree";
+        data = /incbin/("rv1106-simagotchi-maxsim.dtb");
+        type = "flat_dt";
+        arch = "arm";
+        compression = "none";
+        load = <0xffffff00>;
+        hash {
+          algo = "sha256";
+        };
+      };
+
+      kernel {
+        description = "Linux Kernel";
+        data = /incbin/("zImage");
+        type = "kernel";
+        arch = "arm";
+        os = "linux";
+        compression = "none";
+        load = <0xffffff01>;
+        entry = <0xffffff01>;
+        hash {
+          algo = "sha256";
+        };
+      };
+  };
+
+  configurations {
+    default = "conf";
+    conf {
+      description = "Boot Linux kernel with Device Tree";
+      rollback-index = <0x00>;
+      fdt = "fdt";
+      kernel = "kernel";
+      signature {
+        algo = "sha256,rsa2048";
+        padding = "pss";
+        key-name-hint = "dev";
+        sign-images = "fdt", "kernel";
+      };
+    };
+  };
+};

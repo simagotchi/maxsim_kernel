@@ -1,0 +1,249 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright (c) 2022 Rockchip Electronics Co., Ltd.
+ */
+
+/dts-v1/;
+#include "rv1106.dtsi"
+#include <dt-bindings/input/input.h>
+
+/ {
+	model = "Simagotchi MaxSim";
+	compatible = "rockchip,rv1103-simagotchi", "rockchip,rv1106";
+
+  chosen {
+    bootargs = "earlycon=uart8250,mmio32,0xff4c0000 console=ttyFIQ0 root=/dev/mmcblk0p6 rootwait coherent_pool=0";
+  };
+
+  reserved_memory: reserved-memory {
+    status = "okay";
+    #address-cells = <1>;
+    #size-cells = <1>;
+    ranges;
+    mmc_ecsd: mmc@3f000 {
+      reg = <0x3f000 0x00001000>;
+    };
+  };
+
+	restart-poweroff {
+		compatible = "restart-poweroff";
+	};
+
+  vcc_1v8: vcc-1v8 {
+    compatible = "regulator-fixed";
+    regulator-name = "vcc_1v8";
+    regulator-always-on;
+    regulator-boot-on;
+    regulator-min-microvolt = <1800000>;
+    regulator-max-microvolt = <1800000>;
+  };
+  vcc_3v3: vcc-3v3 {
+    compatible = "regulator-fixed";
+    regulator-name = "vcc_3v3";
+    regulator-always-on;
+    regulator-boot-on;
+    regulator-min-microvolt = <3300000>;
+    regulator-max-microvolt = <3300000>;
+  };
+  vdd_arm: vdd-arm {
+    compatible = "regulator-fixed";
+    regulator-name = "vdd_arm";
+    regulator-min-microvolt = <800000>;
+    regulator-max-microvolt = <1000000>;
+    regulator-init-microvolt = <900000>;
+    regulator-always-on;
+    regulator-boot-on;
+  };
+
+  vcc_wl_3v3: regulator-wifi-3v3 {
+    compatible = "regulator-fixed";
+    regulator-name = "vcc_wl_3v3";
+    regulator-min-microvolt = <3300000>;
+    regulator-max-microvolt = <3300000>;
+    pinctrl-names = "default";
+    gpio = <&gpio1 RK_PC4 GPIO_ACTIVE_HIGH>; /* GPIO1_C4 */
+    enable-active-high;
+    startup-delay-us = <200000>; /* adjust if needed */
+  };
+
+  vcc_wl_1v8: regulator-wifi-1v8 {
+    compatible = "regulator-fixed";
+    regulator-name = "vcc_wl_1v8";
+    regulator-min-microvolt = <1800000>;
+    regulator-max-microvolt = <1800000>;
+    /* 1.8V is generated from the WiFi 3.3V rail (U45) */
+    vin-supply = <&vcc_wl_3v3>;
+  };
+
+  wifi_pwrseq: wifi-pwrseq {
+    compatible = "mmc-pwrseq-simple";
+    pinctrl-names = "default";
+    reset-gpios = <&gpio3 RK_PB6 GPIO_ACTIVE_LOW>; /* GPIO3_B6 */
+  };
+
+  wireless_wlan: wireless-wlan {
+    compatible = "wlan-platdata";
+    wifi_chip_type = "ap6275s";
+    WIFI,poweren_gpio = <&gpio3 RK_PB6 GPIO_ACTIVE_HIGH>;
+    status = "okay";
+  };
+
+/*	wireless_bluetooth: wireless-bluetooth {
+		compatible = "bluetooth-platdata";
+		uart_rts_gpios = <&gpio0 RK_PA5 GPIO_ACTIVE_LOW>;
+		pinctrl-names = "default", "rts_gpio";
+		pinctrl-0 = <&uart1m0_rtsn>;
+		pinctrl-1 = <&uart1_gpios>;
+		BT,wake_gpio = <&gpio0 RK_PA2 GPIO_ACTIVE_HIGH>;
+		BT,wake_host_irq = <&gpio1 RK_PA2 GPIO_ACTIVE_HIGH>;
+		status = "okay";
+	};*/
+};
+
+&cpu0 {
+  cpu-supply = <&vdd_arm>;
+};
+
+/***************************** USB *********************************/
+&u2phy {
+  status = "okay";
+};
+
+&u2phy_otg {
+  status = "okay";
+};
+
+&usbdrd {
+  status = "okay";
+};
+
+&usbdrd_dwc3 {
+  extcon = <&u2phy>;
+  status = "okay";
+	dr_mode = "peripheral";
+};
+
+
+/**********CRU**********/
+//&cru {
+//	assigned-clocks =
+//		<&cru PLL_GPLL>, <&cru PLL_CPLL>,
+//		<&cru ARMCLK>,
+//		<&cru ACLK_PERI_ROOT>, <&cru HCLK_PERI_ROOT>,
+//		<&cru PCLK_PERI_ROOT>, <&cru ACLK_BUS_ROOT>,
+//		<&cru PCLK_TOP_ROOT>, <&cru PCLK_PMU_ROOT>,
+//		<&cru HCLK_PMU_ROOT>, <&cru CLK_500M_SRC>;
+//	assigned-clock-rates =
+//		<1188000000>, <700000000>,
+//		<1104000000>,
+//		<400000000>, <200000000>,
+//		<100000000>, <300000000>,
+//		<100000000>, <100000000>,
+//		<200000000>, <700000000>;
+//};
+
+/**********NPU**********/
+//&npu {
+//	assigned-clock-rates = <700000000>;
+//};
+
+/**********EMMC**********/
+&emmc {
+	bus-width = <8>;
+	cap-mmc-highspeed;
+	non-removable;
+	// mmc-hs200-1_8v;
+	rockchip,default-sample-phase = <90>;
+	no-sdio;
+	no-sd;
+	memory-region-ecsd = <&mmc_ecsd>;
+	post-power-on-delay-ms = <0>;
+	status = "okay";
+};
+
+&fiq_debugger {
+	rockchip,irq-mode-enable = <1>;
+	status = "okay";
+};
+
+/**********I2C**********/
+&i2c0 {
+  status = "okay";
+  clock-frequency = <400000>;
+  pinctrl-names = "default";
+};
+
+/**********SDIO-WIFI**********/
+&sdmmc {
+	status = "okay";
+	bus-width = <4>;
+	non-removable;
+	keep-power-in-suspend;
+	max-frequency = <50000000>;
+	
+	rockchip,default-sample-phase = <90>;
+	supports-sdio;
+	cap-sdio-irq;
+  cap-sd-highspeed;
+  sd-uhs-sdr104;
+
+  vmmc-supply = <&vcc_wl_3v3>;
+  vqmmc-supply = <&vcc_wl_1v8>;
+  mmc-pwrseq = <&wifi_pwrseq>;
+
+  pinctrl-names = "default";
+  pinctrl-0 = <&sdmmc0_clk &sdmmc0_cmd &sdmmc0_bus4 &sdmmc0_det>;
+};
+
+&pinctrl{
+	sdmmc0 {
+		sdmmc0_det: sdmmc0-det {
+			rockchip,pins =
+				/* sdmmc0_det */
+				<3 RK_PA1 1 &pcfg_pull_down>;
+		};
+	};
+};
+
+/**********SD-CARD*********/
+/*&sdio {
+	max-frequency = <50000000>;
+	no-sdio;
+	no-mmc;
+	supports-sd;
+	bus-width = <4>;
+	cap-mmc-highspeed;
+	cap-sd-highspeed;
+	disable-wp;
+	pinctrl-names = "default";
+	pinctrl-0 = <&sdmmc1m0_cmd &sdmmc1m0_clk &sdmmc1m0_bus4>;
+	status = "okay";
+};*/
+
+/**********RTC**********/
+&rtc {
+	status = "okay";
+};
+
+/**********BT**********/
+/*&uart1 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&uart1m0_xfer &uart1m0_ctsn>;
+};
+
+&pinctrl {
+	wireless-bluetooth {
+		uart1_gpios: uart1-gpios {
+			rockchip,pins = <0 RK_PA5 RK_FUNC_GPIO &pcfg_pull_none>;
+		};
+	};
+};*/
+
+/**********SPI**********/
+/*&spi0 {
+	status = "disabled";
+	spidev@0 {
+		spi-max-frequency = <50000000>;
+	};
+};*/
