@@ -98,6 +98,68 @@
 		BT,wake_host_irq = <&gpio1 RK_PA2 GPIO_ACTIVE_HIGH>;
 		status = "okay";
 	};*/
+
+  leds: leds {
+    compatible = "gpio-leds";
+    pinctrl-names = "default";
+    pinctrl-0 = <&user_led_pin>;
+    user_led: user-led {
+      label = "user";
+      gpios = <&gpio0 RK_PA2 GPIO_ACTIVE_HIGH>;
+      default-state = "off";
+    };
+  };
+
+  gpio-keys {
+    compatible = "gpio-keys";
+    status = "okay";
+    center_key {
+      label = "Center Key";
+      gpios = <&gpio3 RK_PB3 GPIO_ACTIVE_LOW>;
+      linux,code = <KEY_ENTER>;
+      linux,input-type = <EV_KEY>;
+      debounce-interval = <100>;
+    };
+    top_left_key {
+      label = "Top Left Key";
+      gpios = <&gpio3 RK_PB0 GPIO_ACTIVE_LOW>;
+      linux,code = <KEY_MENU>;
+      linux,input-type = <EV_KEY>;
+      debounce-interval = <100>;
+    };
+    top_right_key {
+      label = "Top Right Key";
+      gpios = <&gpio3 RK_PB7 GPIO_ACTIVE_LOW>;
+      linux,code = <KEY_HOME>;
+      linux,input-type = <EV_KEY>;
+      debounce-interval = <100>;
+    };
+    bottom_left_key {
+      label = "Bottom Left Key";
+      gpios = <&gpio3 RK_PC1 GPIO_ACTIVE_LOW>;
+      linux,code = <KEY_POWER>;
+      linux,input-type = <EV_KEY>;
+      debounce-interval = <100>;
+    };
+    bottom_right_key {
+      label = "Bottom Left Key";
+      gpios = <&gpio3 RK_PC0 GPIO_ACTIVE_LOW>;
+      linux,code = <KEY_BACK>;
+      linux,input-type = <EV_KEY>;
+      debounce-interval = <100>;
+    };
+  };
+  rotary-encoder {
+    compatible = "rotary-encoder";
+    gpios = <&gpio3 RK_PB2 GPIO_ACTIVE_HIGH>, <&gpio3 RK_PB5 GPIO_ACTIVE_HIGH>;
+    linux,axis = <0>;
+    rotary-encoder,relative-axis;
+    rotary-encoder,steps-per-period = <2>;
+  };
+};
+
+&dsm {
+  status = "disabled";
 };
 
 &cpu0 {
@@ -203,6 +265,28 @@
 				<3 RK_PA1 1 &pcfg_pull_down>;
 		};
 	};
+  leds {
+    user_led_pin: user-led-pin {
+      rockchip,pins = <0 RK_PA2 RK_FUNC_GPIO &pcfg_pull_none>;
+    };
+  };
+  spi0 {
+    spi0m0_clk: spi0m0-clk {
+      rockchip,pins = <1 RK_PC1 4 &pcfg_pull_none>;
+    };
+    spi0m0_mosi: spi0m0-mosi {
+      rockchip,pins = <1 RK_PC2 6 &pcfg_pull_none>;
+    };
+    spi0m0_miso: spi0m0-miso {
+      rockchip,pins = <1 RK_PC3 6 &pcfg_pull_none>;
+    };
+    spi0m0_cs0: spi0m0-cs0 {
+      rockchip,pins = <1 RK_PC0 4 &pcfg_pull_none>;
+    };
+    spi0m0_cs1: spi0m0-cs1 {
+      rockchip,pins = <1 RK_PD0 5 &pcfg_pull_none>;
+    };
+  };
 };
 
 /**********SD-CARD*********/
@@ -219,6 +303,11 @@
 	pinctrl-0 = <&sdmmc1m0_cmd &sdmmc1m0_clk &sdmmc1m0_bus4>;
 	status = "okay";
 };*/
+
+/**********ADC**********/
+&tsadc {
+  status = "okay";
+};
 
 /**********RTC**********/
 &rtc {
@@ -241,9 +330,14 @@
 };*/
 
 /**********SPI**********/
-/*&spi0 {
-	status = "disabled";
+&spi0 {
+  pinctrl-0 = <&spi0m0_clk &spi0m0_miso &spi0m0_mosi &spi0m0_cs0>;
+  address-cells = <1>;
+  size-cells = <0>;
+	status = "okay";
 	spidev@0 {
+    compatible = "rockchip,spidev";
 		spi-max-frequency = <50000000>;
+    reg = <0>;
 	};
-};*/
+};

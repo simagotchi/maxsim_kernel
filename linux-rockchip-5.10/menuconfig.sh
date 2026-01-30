@@ -1,5 +1,6 @@
-#!/bin/sh
-make simagotchi_defconfig
+#!/bin/bash
+source build.env
+make ${DEFCONFIG}
 make menuconfig
 
-cp .config arch/arm/configs/simagotchi_defconfig
+cp .config arch/arm/configs/${DEFCONFIG}

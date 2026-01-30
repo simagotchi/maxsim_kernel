@@ -1,14 +1,15 @@
 #!/bin/bash
 MODULES_PATH=/out/modules
+source ./build.env
 set -e
 
 # Build the kernel
-make simagotchi_defconfig
+make ${DEFCONFIG}
 make -j$(nproc --all)
 
 # Copy files to output
 cp arch/arm/boot/zImage /out
-cp arch/arm/boot/dts/rv1106-simagotchi-maxsim.dtb /out
+cp arch/arm/boot/dts/${DEVICE_TREE}.dtb /out/dtb
 
 # Install modules
 [[ -e ${MODULES_PATH} ]] && rm -rf ${MODULES_PATH}

@@ -5,7 +5,7 @@
   images {
       fdt {
         description = "Device Tree";
-        data = /incbin/("rv1106-simagotchi-maxsim.dtb");
+        data = /incbin/("dtb");
         type = "flat_dt";
         arch = "arm";
         compression = "none";
